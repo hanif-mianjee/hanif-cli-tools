@@ -41,18 +41,19 @@ teardown() {
   unset HANIF_GSETUP_HOME HANIF_GSETUP_SKIP_KEYGEN HANIF_SKIP_UPDATE_CHECK
 }
 
-# Helper: pipe canned answers (repos dir, name, email, confirm) through
+# Helper: pipe canned answers (repos dir, name, email, host, confirm) through
 # the command and discard its noisy output.
 _run_setup() {
   local profile="$1" repos="$2" name="$3" email="$4"
   shift 4
-  # Default answers for: repos dir, name, email, confirm-create.
+  # Default answers for: repos dir, name, email, git host (empty = default
+  # github.com), confirm-create.
   # Extra prompts (e.g. reuse-key, overwrite-config) come from "$@".
   local extra=""
   if [[ $# -gt 0 ]]; then
     extra=$(printf '%s\n' "$@")
   fi
-  printf '%s\n%s\n%s\ny\n%s' "$repos" "$name" "$email" "$extra" \
+  printf '%s\n%s\n%s\n\ny\n%s' "$repos" "$name" "$email" "$extra" \
     | "$HANIF" gsetup "$profile" >/dev/null 2>&1
 }
 
@@ -137,17 +138,57 @@ test_gsetup_creates_all_artifacts() {
 
 test_gsetup_prints_public_key_and_instructions() {
   local out
-  out=$(printf '%s\n%s\n%s\ny\n' "$TEST_HOME/code/work" "Hanif Mianjee" "hanif@example.com" \
+  out=$(printf '%s\n%s\n%s\n\ny\n' "$TEST_HOME/code/work" "Hanif Mianjee" "hanif@example.com" \
     | "$HANIF" gsetup work 2>&1)
   assert_contains "Output prints public key"       "$out" "ssh-ed25519"
   assert_contains "Output mentions GitHub"         "$out" "github.com/settings/keys"
-  assert_contains "Output mentions Azure DevOps"   "$out" "Azure DevOps"
+  assert_contains "Default host tests git@github.com" "$out" \
+    "ssh -T -i $TEST_HOME/.ssh/id_ed25519_work git@github.com"
   assert_contains "Output explains auto-apply"     "$out" "How it auto-applies"
+}
+
+# Runs gsetup answering the git-host prompt with $1; prints all output.
+_gsetup_with_host() {
+  printf '%s\n%s\n%s\n%s\ny\n' "$TEST_HOME/code/work" "Hanif Mianjee" "hanif@example.com" "$1" \
+    | "$HANIF" gsetup work 2>&1
+}
+
+# Regression: GitHub Enterprise Cloud (<name>.ghe.com) authenticates as the
+# subdomain, so the printed "git@github.com" test command was wrong for it.
+test_gsetup_ghe_host_instructions() {
+  local out
+  out=$(_gsetup_with_host "myorg.ghe.com")
+  assert_contains "GHE: keys page on the GHE host" "$out" "https://myorg.ghe.com/settings/keys"
+  assert_contains "GHE: test command uses the subdomain user" "$out" \
+    "ssh -T -i $TEST_HOME/.ssh/id_ed25519_work myorg@myorg.ghe.com"
+  assert_contains "GHE: remote URL format uses the subdomain user" "$out" \
+    "myorg@myorg.ghe.com:<owner>/<repo>.git"
+  assert_contains "GHE: explains the SSH user is not git" "$out" 'not "git"'
+}
+
+test_gsetup_host_pasted_as_url_is_normalized() {
+  local out
+  out=$(_gsetup_with_host "https://MyOrg.ghe.com/")
+  assert_contains "Pasted URL reduced to a bare host" "$out" "myorg@myorg.ghe.com"
+}
+
+test_gsetup_azure_host_instructions() {
+  local out
+  out=$(_gsetup_with_host "dev.azure.com")
+  assert_contains "Azure: shows Azure DevOps steps" "$out" "Azure DevOps"
+  assert_contains "Azure: test command targets ssh.dev.azure.com" "$out" "git@ssh.dev.azure.com"
+  if [[ "$out" == *"settings/keys"* ]]; then
+    ((TESTS_RUN++)) || true; ((TESTS_FAILED++)) || true
+    echo -e "\033[0;31m✗\033[0m Azure: no GitHub steps printed"
+  else
+    ((TESTS_RUN++)) || true; ((TESTS_PASSED++)) || true
+    echo -e "\033[0;32m✓\033[0m Azure: no GitHub steps printed"
+  fi
 }
 
 test_gsetup_default_repos_dir_suggested() {
   # Accept the default repos dir (empty answer for the first prompt).
-  printf '\n%s\n%s\ny\n' "Hanif Mianjee" "hanif@example.com" \
+  printf '\n%s\n%s\n\ny\n' "Hanif Mianjee" "hanif@example.com" \
     | "$HANIF" gsetup work >/dev/null 2>&1
   assert_dir_exists "Default ~/code/<profile> dir created" "$TEST_HOME/code/work"
 }
@@ -157,7 +198,7 @@ test_gsetup_default_repos_dir_suggested() {
 # ---------------------------------------------------------------------------
 
 test_gsetup_aborts_on_decline() {
-  printf '%s\n%s\n%s\nn\n' "$TEST_HOME/code/work" "Hanif Mianjee" "hanif@example.com" \
+  printf '%s\n%s\n%s\n\nn\n' "$TEST_HOME/code/work" "Hanif Mianjee" "hanif@example.com" \
     | "$HANIF" gsetup work >/dev/null 2>&1
   if [[ -f "$TEST_HOME/.gitconfig" ]] || [[ -f "$TEST_HOME/.ssh/id_ed25519_work" ]]; then
     ((TESTS_RUN++)) || true
@@ -250,6 +291,9 @@ main() {
   run_test test_gsetup_creates_all_artifacts
   run_test test_gsetup_prints_public_key_and_instructions
   run_test test_gsetup_default_repos_dir_suggested
+  run_test test_gsetup_ghe_host_instructions
+  run_test test_gsetup_host_pasted_as_url_is_normalized
+  run_test test_gsetup_azure_host_instructions
 
   suite "gsetup — confirmation gating"
   run_test test_gsetup_aborts_on_decline

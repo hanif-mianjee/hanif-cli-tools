@@ -73,6 +73,78 @@ _hanif_gsetup_valid_email() {
   [[ "$1" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]
 }
 
+# Git host: a bare hostname such as github.com or myorg.ghe.com.
+_hanif_gsetup_valid_host() {
+  [[ "$1" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]]
+}
+
+# Reduce whatever the user pasted to a bare hostname, so a copied URL
+# ("https://myorg.ghe.com/", "myorg@myorg.ghe.com:org/repo") still works.
+_hanif_gsetup_normalize_host() {
+  local h="$1"
+  h="${h#*://}"   # scheme
+  h="${h#*@}"     # user@
+  h="${h%%/*}"    # path
+  h="${h%%:*}"    # :port or SCP-style :path
+  printf '%s' "$h" | tr '[:upper:]' '[:lower:]'
+}
+
+_hanif_gsetup_is_azure_host() {
+  case "$1" in
+    dev.azure.com|ssh.dev.azure.com|*visualstudio.com) return 0 ;;
+  esac
+  return 1
+}
+
+# Print the "add your public key" steps for the chosen host.
+#   $1 = host   $2 = private key path
+_hanif_gsetup_print_host_instructions() {
+  local host="$1" key_path="$2"
+  local key_name
+  key_name=$(basename "$key_path")
+
+  if _hanif_gsetup_is_azure_host "$host"; then
+    cat <<EOF
+Azure DevOps
+  1. Open https://dev.azure.com/  →  User settings  →  SSH public keys
+  2. Click "New Key"
+  3. Name: ${key_name}
+  4. Paste the key above and save.
+  5. Test:  ssh -T -i ${key_path} git@ssh.dev.azure.com
+EOF
+    return 0
+  fi
+
+  local ssh_user label="Git host"
+  ssh_user=$(hanif_ssh_user_for_host "$host")
+  case "$host" in
+    github.com) label="GitHub" ;;
+    *.ghe.com)  label="GitHub Enterprise Cloud" ;;
+  esac
+
+  cat <<EOF
+${label} (${host})
+  1. Open https://${host}/settings/keys
+  2. Click "New SSH key"
+  3. Title: ${key_name}
+  4. Key type: Authentication Key
+  5. Paste the key above and save.
+  6. Test:  ssh -T -i ${key_path} ${ssh_user}@${host}
+
+  Remote URLs for this host look like:
+    ${ssh_user}@${host}:<owner>/<repo>.git
+EOF
+  if [[ "$host" == *.ghe.com ]]; then
+    cat <<EOF
+
+  Note: on ${host} the SSH user is "${ssh_user}", not "git".
+  git@${host} is refused with "Permission denied (publickey)".
+  Fix an existing clone with:
+    hanif remote set ${ssh_user}@${host}:<owner>/<repo>.git
+EOF
+  fi
+}
+
 # Read a non-empty line from the user. Re-prompts on empty input or
 # when the supplied validator fails. Result is left in
 # _HANIF_GSETUP_PROMPT_VALUE so the caller doesn't need command
@@ -284,6 +356,17 @@ hanif_git_setup() {
     "Doesn't look like a valid email address."
   local git_email="$_HANIF_GSETUP_PROMPT_VALUE"
 
+  # --- 3b. Git host (only shapes the printed instructions) -----------------
+  # The key and gitconfig work with any host; the host only decides which
+  # "add your key" steps and which `ssh -T` test command are printed.
+  local git_host=""
+  while true; do
+    _hanif_gsetup_prompt "Git host (github.com, myorg.ghe.com, dev.azure.com)" "github.com"
+    git_host=$(_hanif_gsetup_normalize_host "$_HANIF_GSETUP_PROMPT_VALUE")
+    _hanif_gsetup_valid_host "$git_host" && break
+    error "Doesn't look like a hostname — e.g. github.com or myorg.ghe.com."
+  done
+
   # --- 4. Resolve target paths & summarise ---------------------------------
   local key_path profile_cfg root_cfg
   key_path=$(_hanif_gsetup_ssh_key_path "$profile")
@@ -297,6 +380,7 @@ hanif_git_setup() {
   kv "Repos dir"      "$repos_dir"
   kv "user.name"      "$git_name"
   kv "user.email"     "$git_email"
+  kv "Git host"       "$git_host"
   kv "SSH key"        "$key_path"
   kv "Profile config" "$profile_cfg"
   kv "Root config"    "$root_cfg"
@@ -369,21 +453,10 @@ hanif_git_setup() {
     warning "Public key not found at $pub_key (skipping print)."
   fi
 
+  _hanif_gsetup_print_host_instructions "$git_host" "$key_path"
+  echo ""
+
   cat <<EOF
-GitHub
-  1. Open https://github.com/settings/keys
-  2. Click "New SSH key"
-  3. Title: $(basename "$key_path")
-  4. Key type: Authentication Key
-  5. Paste the key above and save.
-  6. Test:  ssh -T -i ${key_path} git@github.com
-
-Azure DevOps
-  1. Open https://dev.azure.com/  →  User settings  →  SSH public keys
-  2. Click "New Key"
-  3. Name: $(basename "$key_path")
-  4. Paste the key above and save.
-
 How it auto-applies
   Any repo cloned (or moved) under:
     ${repos_dir}

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+- **`hanif gsetup` asks for the git host** (default `github.com`) and prints instructions for that host instead of a fixed GitHub + Azure DevOps block:
+  - `github.com` and any other GitHub-style host: the host's `/settings/keys` page, an `ssh -T` test command, and the remote URL format.
+  - `<name>.ghe.com` (GitHub Enterprise Cloud): the test command uses the subdomain as the SSH user (`ssh -T <name>@<name>.ghe.com`), with a note that `git@` is refused.
+  - `dev.azure.com`: the Azure DevOps steps, now with a test command (`ssh -T git@ssh.dev.azure.com`).
+  - A pasted URL (`https://myorg.ghe.com/`) is reduced to the bare host. The key and gitconfig are unchanged and still work with any host.
+
 ### Fixed
 - **`hanif pr`: `Unsupported remote host` on GitHub Enterprise Cloud (`<name>.ghe.com`).** Remotes such as `myorg@myorg.ghe.com:myorg/myrepo.git` or `https://myorg.ghe.com/myorg/myrepo.git` now open the GitHub compare page on the enterprise host.
 

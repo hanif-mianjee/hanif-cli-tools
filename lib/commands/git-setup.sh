@@ -17,7 +17,8 @@
 #      user's ~/.gitconfig so git auto-loads the per-profile config
 #      whenever they're working inside that directory.
 #   5. Print the public key plus copy-pasteable instructions for adding
-#      it to GitHub / Azure DevOps.
+#      it to the chosen host (GitHub, GitHub Enterprise Cloud
+#      <name>.ghe.com, Azure DevOps, …).
 #
 # Subsequent profiles are a single command — that is the whole point.
 
@@ -59,6 +60,10 @@ INTERACTIVE PROMPTS
   • Repos directory           (default: ~/code/<profile>)
   • Git user.name
   • Git user.email
+  • Git host                  (default: github.com — e.g. myorg.ghe.com,
+                              dev.azure.com; a pasted URL is fine). Only
+                              changes the printed instructions: the key
+                              and gitconfig work with any host.
   • Confirmation before any file is created or modified
 
 WHAT IT WRITES
@@ -75,9 +80,16 @@ WHAT IT WRITES
   SAME profile updates in place instead of duplicating.
 
 WHAT IT PRINTS
-  The public key and copy-pasteable instructions for adding it to
-  GitHub (https://github.com/settings/keys) and Azure DevOps
-  (User Settings → SSH public keys).
+  The public key and copy-pasteable instructions for the host you chose:
+    github.com      https://github.com/settings/keys,
+                    test: ssh -T -i <key> git@github.com
+    <name>.ghe.com  https://<name>.ghe.com/settings/keys,
+                    test: ssh -T -i <key> <name>@<name>.ghe.com
+                    (GitHub Enterprise Cloud uses the subdomain as the
+                    SSH user, NOT git — remotes look like
+                    <name>@<name>.ghe.com:<owner>/<repo>.git)
+    dev.azure.com   User Settings → SSH public keys,
+                    test: ssh -T -i <key> git@ssh.dev.azure.com
 
 SAFETY
   • Profile name validated against ^[A-Za-z0-9_-]+$ before any file is
@@ -101,6 +113,7 @@ OVERRIDES (mostly for testing)
 
 EXAMPLES
   hanif gsetup work
+  hanif gsetup client          (answer "myorg.ghe.com" at the host prompt)
   hanif gsetup personal
   hanif git-setup freelance
 

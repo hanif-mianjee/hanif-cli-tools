@@ -216,6 +216,18 @@ branch_exists() {
   git show-ref --verify --quiet "refs/heads/$branch"
 }
 
+# Print the SSH user a git host expects. GitHub Enterprise Cloud with data
+# residency (<name>.ghe.com) authenticates as the subdomain —
+# myorg@myorg.ghe.com — and refuses git@. Every other host uses "git".
+hanif_ssh_user_for_host() {
+  local host="$1"
+  if [[ "$host" == *.ghe.com ]]; then
+    echo "${host%%.*}"
+  else
+    echo "git"
+  fi
+}
+
 # Confirm an action interactively. Returns 0 for yes, 1 for no.
 confirm() {
   local prompt="${1:-Are you sure?}"
@@ -387,6 +399,7 @@ hanif_open_url() {
 # ---------------------------------------------------------------------------
 export -f info success warning error step hint print_banner kv render_table _hanif_render
 export -f command_exists is_git_repo get_current_branch branch_exists
+export -f hanif_ssh_user_for_host
 export -f confirm check_git_version
 export -f sanitize_branch_name sed_inplace
 export -f hanif_clip_copy hanif_clip_paste hanif_open_url

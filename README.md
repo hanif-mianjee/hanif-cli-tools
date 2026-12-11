@@ -263,16 +263,22 @@ Run `hanif env --help` for the full guide.
 Juggling work / personal / freelance / experiments accounts? `hanif gsetup` is a one-shot that wires everything up so git auto-picks the right identity AND SSH key based on which directory the repo lives in:
 
 ```bash
-hanif gsetup work                   # Asks for repos dir + name + email, then:
+hanif gsetup work                   # Asks for repos dir + name + email + git host, then:
                                     #  • generates ~/.ssh/id_ed25519_work
                                     #  • writes ~/.gitconfig-work
                                     #  • appends an includeIf block to ~/.gitconfig
-                                    #  • prints the public key + GitHub/Azure DevOps instructions
+                                    #  • prints the public key + steps for that host
 hanif gsetup personal               # Same flow for the next profile
 hanif git-setup freelance           # Long-form alias
 ```
 
 After setup, every repo cloned under the profile's directory (default `~/code/<profile>`) automatically uses that profile's name, email, and SSH key — no per-repo configuration. Re-running for the same profile updates the `includeIf` block in place instead of duplicating it. Run `hanif gsetup --help` for the full guide.
+
+The **git host** prompt (default `github.com`) only changes the printed instructions — the key
+and gitconfig work with any host. Answer `myorg.ghe.com` for GitHub Enterprise Cloud and you get
+the right keys page and test command: there the SSH user is the subdomain, not `git`, so the
+test is `ssh -T -i ~/.ssh/id_ed25519_work myorg@myorg.ghe.com` and remotes look like
+`myorg@myorg.ghe.com:<owner>/<repo>.git`. Answer `dev.azure.com` for the Azure DevOps steps.
 
 ## Development
 

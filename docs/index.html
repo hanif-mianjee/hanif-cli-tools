@@ -577,10 +577,11 @@
 <span class="sh-out">Repos directory? [~/code/work]</span>
 <span class="sh-out">Name?           [Hanif Mianjee]</span>
 <span class="sh-out">Email?          hanif@acme.com</span>
+<span class="sh-out">Git host?       [github.com]</span>
 <span class="sh-ok">✓</span> Generated ~/.ssh/id_ed25519_work
 <span class="sh-ok">✓</span> Wrote   ~/.gitconfig-work
 <span class="sh-ok">✓</span> Appended includeIf block to ~/.gitconfig
-<span class="sh-info">→</span> Add this public key to GitHub / Azure DevOps:
+<span class="sh-info">→</span> Add this public key at https://github.com/settings/keys:
 <span class="sh-arg">ssh-ed25519 AAAA…work</span>
 
 <span class="sh-prompt">$</span> <span class="sh-cmd">hanif gsetup</span> <span class="sh-arg">personal</span>   <span class="sh-comment"># same flow, ~/code/personal</span>
@@ -601,6 +602,20 @@
 </pre>
             </div>
             <p>Re‑running <code>hanif gsetup work</code> updates the existing <code>includeIf</code> block in place — no duplicates, ever.</p>
+          </div>
+
+          <div class="scenario">
+            <h4>Scenario: GitHub Enterprise Cloud (<code>&lt;name&gt;.ghe.com</code>)</h4>
+            <p>Answer the host prompt with your enterprise host and the printed steps match it. On <code>&lt;name&gt;.ghe.com</code> the SSH user is the subdomain — <code>git@</code> is refused with <em>Permission denied (publickey)</em> even when the key is registered.</p>
+            <div class="code-block">
+              <button class="copy-btn" type="button" aria-label="Copy snippet">Copy</button>
+<pre><span class="sh-out">Git host?       myorg.ghe.com</span>
+<span class="sh-out">  1. Open https://myorg.ghe.com/settings/keys</span>
+<span class="sh-out">  6. Test:  ssh -T -i ~/.ssh/id_ed25519_client myorg@myorg.ghe.com</span>
+<span class="sh-out">  Remote URLs for this host look like:</span>
+<span class="sh-out">    myorg@myorg.ghe.com:&lt;owner&gt;/&lt;repo&gt;.git</span>
+</pre>
+            </div>
           </div>
         </article>
 
