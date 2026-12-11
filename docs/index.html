@@ -295,10 +295,10 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 9v6a6 6 0 0 0 6 6h3" stroke-linecap="round"/></svg>
             </span>
             <div class="cmd-title">
-              <h3>Git workflow — <code>sync</code>, <code>up</code>, <code>upall</code>, <code>clean</code>, <code>rb</code>, <code>pull</code>, <code>st</code>, <code>amend</code>, <code>rename</code></h3>
+              <h3>Git workflow — <code>sync</code>, <code>up</code>, <code>upall</code>, <code>clean</code>, <code>rb</code>, <code>pull</code>, <code>st</code>, <code>amend</code>, <code>rename</code>, <code>remote</code></h3>
               <div class="cmd-subtitle">The everyday choreography of working on a feature branch — wrapped up.</div>
               <div class="cmd-aliases">
-                <span class="tag">hanif sync</span><span class="tag">hanif nf &lt;desc&gt;</span><span class="tag">hanif nf --prefix &lt;p&gt;</span><span class="tag">hanif up</span><span class="tag">hanif upall</span><span class="tag">hanif clean</span><span class="tag">hanif rb &lt;branch&gt;</span><span class="tag">hanif pull</span><span class="tag">hanif st</span><span class="tag">hanif amend</span><span class="tag">hanif rename &lt;new&gt;</span>
+                <span class="tag">hanif sync</span><span class="tag">hanif nf &lt;desc&gt;</span><span class="tag">hanif nf --prefix &lt;p&gt;</span><span class="tag">hanif up</span><span class="tag">hanif upall</span><span class="tag">hanif clean</span><span class="tag">hanif rb &lt;branch&gt;</span><span class="tag">hanif pull</span><span class="tag">hanif st</span><span class="tag">hanif amend</span><span class="tag">hanif rename &lt;new&gt;</span><span class="tag">hanif remote set &lt;url&gt;</span>
               </div>
             </div>
           </header>
@@ -378,6 +378,21 @@
 <span class="sh-warn">⚠</span> The branch is also on origin as feature/OM-12_logn_form.
 <span class="sh-arg">?  Also rename it on origin? [y/N]:</span> y
 <span class="sh-ok">✓</span> Renamed on origin: feature/OM-12_logn_form → feature/OM-12_login_form (upstream set)
+</pre>
+            </div>
+          </div>
+
+          <div class="scenario">
+            <h4>Scenario: The repo moved hosts</h4>
+            <p><code>hanif remote set</code> points <code>origin</code> (or any named remote) at a new URL, adding it if missing, and prints the old URL with an undo command. On GitHub Enterprise Cloud (<code>&lt;name&gt;.ghe.com</code>) the SSH user is the subdomain, not <code>git</code> — a <code>git@</code> URL is corrected for you.</p>
+            <div class="code-block">
+              <button class="copy-btn" type="button" aria-label="Copy snippet">Copy</button>
+<pre><span class="sh-prompt">$</span> <span class="sh-cmd">hanif remote set</span> <span class="sh-arg">git@myorg.ghe.com:myorg/myrepo.git</span>
+<span class="sh-warn">⚠</span> GitHub Enterprise Cloud expects the subdomain as the SSH user, not git.
+  Using:  myorg@myorg.ghe.com:myorg/myrepo.git
+<span class="sh-ok">✓</span> Changed origin
+  old  git@ssh.dev.azure.com:v3/myorg/myproj/myrepo
+  new  myorg@myorg.ghe.com:myorg/myrepo.git
 </pre>
             </div>
           </div>

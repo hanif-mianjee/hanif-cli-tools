@@ -43,6 +43,9 @@ hanif rename feature/new_name       # Rename the current branch (asks about the 
 hanif rename branch feature/new     # Same thing
 hanif rename old new --remote       # Rename locally AND on the remote, no prompt
 hanif rename feature/new --local    # Rename locally only
+hanif remote                        # List remotes and their URLs
+hanif remote set git@github.com:myorg/myrepo.git   # Add or change origin
+hanif remote set upstream <url>     # Add or change another remote
 hanif wip                           # Park changes as "WIP: <timestamp>"
 hanif wip refactor in progress      # Park as "WIP: refactor in progress"
 hanif unwip                         # Undo the last WIP commit (soft reset)
@@ -86,6 +89,12 @@ and deletes the old one. `--remote` / `-r` does that without asking, `--local` /
 never touches the remote. Deleting the old remote branch usually closes pull requests
 opened from it; to keep an open PR, rename the branch in the host's web UI and run
 `hanif rename <new> --local`.
+
+`hanif remote set [<name>] <url>` points a remote (default `origin`) at a new URL,
+adding it if it doesn't exist, and prints the old URL with an undo command — handy
+when a repo moves hosts. On GitHub Enterprise Cloud (`<name>.ghe.com`) the SSH user is
+the subdomain, not `git`; a `git@myorg.ghe.com:…` URL is rewritten to
+`myorg@myorg.ghe.com:…` automatically.
 
 ## Productivity Commands
 

@@ -248,6 +248,8 @@ test_cli_help_topics_resolve() {
   assert_contains   "help pr resolves"     "$out" "Open Pull Request URL"
   out=$("$HANIF" help rename 2>&1)
   assert_contains   "help rename resolves" "$out" "Rename a Branch"
+  out=$("$HANIF" help remote 2>&1)
+  assert_contains   "help remote resolves" "$out" "Show / Set Remote URLs"
   out=$("$HANIF" help ip 2>&1)
   assert_contains   "help ip resolves"     "$out" "Local & Public IP"
   out=$("$HANIF" help serve 2>&1)

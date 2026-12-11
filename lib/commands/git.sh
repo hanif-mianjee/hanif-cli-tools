@@ -231,6 +231,7 @@ Commands:
   gi, gitignore <path>     Add to .gitignore & untrack
   gsetup, git-setup [name] Set up a new git profile (config + SSH key)
   rename [old] <new>       Rename a branch (optionally on the remote too)
+  remote [set [name] url]  Show remotes, or add / change a remote URL
 
 Examples:
   hanif sync
@@ -378,6 +379,17 @@ RENAME
   hanif rename feature/new_name --local     (leave the remote alone)
 
   Run `hanif rename --help` for full details.
+
+REMOTE
+  Show remotes, or add / change a remote's URL.
+
+  hanif remote
+  hanif remote set git@github.com:myorg/myrepo.git
+  hanif remote set upstream https://github.com/otherorg/myrepo.git
+
+  On GitHub Enterprise Cloud (<name>.ghe.com) the SSH user is the
+  subdomain: a git@myorg.ghe.com URL is rewritten to myorg@myorg.ghe.com.
+  Run `hanif remote --help` for full details.
 
 LEGACY SYNTAX
   `hanif git <command>` still works for backward compatibility.
