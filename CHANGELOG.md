@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-11
+
 ### Added
 - **New command: `hanif rename`** — rename a branch without remembering the push/delete dance.
   - `hanif rename <new>` renames the current branch; `hanif rename <old> <new>` renames another one. `hanif rename branch <new>` also works.
