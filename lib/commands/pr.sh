@@ -36,7 +36,8 @@ show_pr_help() {
 DESCRIPTION
   Compute the pull-request / compare URL for the current branch on
   the remote you push to (origin), and open it in your browser.
-  Supports GitHub, GitLab, Azure DevOps, and Bitbucket Cloud.
+  Supports GitHub, GitHub Enterprise Cloud (<name>.ghe.com), GitLab,
+  Azure DevOps, and Bitbucket Cloud.
 
 USAGE
   hanif pr                 Open the PR/compare page in your browser
@@ -57,6 +58,8 @@ EXAMPLES
 
 REMOTE DETECTION
   • github.com           → /<owner>/<repo>/compare/<base>...<head>?expand=1
+  • <name>.ghe.com       → same as github.com (GitHub Enterprise Cloud).
+                           SSH remotes use <name>@<name>.ghe.com:<owner>/<repo>
   • gitlab.com / self    → /<owner>/<repo>/-/compare/<base>...<head>
   • dev.azure.com        → /<org>/<project>/_git/<repo>/pullrequestcreate?
                            sourceRef=<head>&targetRef=<base>

@@ -132,6 +132,24 @@ test_pr_azure_devops_ssh_port() {
     "https://dev.azure.com/myorg/myproj/_git/myrepo/pullrequestcreate?sourceRef=feature/login_form&targetRef=master"
 }
 
+# Regression: GitHub Enterprise Cloud (<name>.ghe.com) failed with
+# "Unsupported remote host". Its SSH user is the subdomain, not "git".
+test_pr_ghe_cloud_ssh() {
+  _set_remote "myorg@myorg.ghe.com:myorg/myrepo.git"
+  local out
+  out=$(cd "$TEST_REPO" && "$HANIF" pr url 2>&1)
+  assert_contains "GitHub Enterprise Cloud SSH (<name>@<name>.ghe.com) parses" "$out" \
+    "https://myorg.ghe.com/myorg/myrepo/compare/master...feature/login_form?expand=1"
+}
+
+test_pr_ghe_cloud_https() {
+  _set_remote "https://myorg.ghe.com/myorg/myrepo.git"
+  local out
+  out=$(cd "$TEST_REPO" && "$HANIF" pr url 2>&1)
+  assert_contains "GitHub Enterprise Cloud HTTPS parses" "$out" \
+    "https://myorg.ghe.com/myorg/myrepo/compare/master...feature/login_form?expand=1"
+}
+
 test_pr_custom_base() {
   _set_remote "git@github.com:foo/bar.git"
   local out
@@ -218,6 +236,8 @@ main() {
   run_test test_pr_azure_devops_ssh_url
   run_test test_pr_azure_devops_ssh_scp_host
   run_test test_pr_azure_devops_ssh_port
+  run_test test_pr_ghe_cloud_ssh
+  run_test test_pr_ghe_cloud_https
   run_test test_pr_custom_base
   run_test test_pr_open_action_prints_url_with_no_browser
 

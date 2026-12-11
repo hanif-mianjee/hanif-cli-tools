@@ -93,8 +93,9 @@ hanif serve                         # Static HTTP server on :8000 in the cwd
 hanif serve 3000 ./dist             # Custom port + directory; prints LAN URL too
 ```
 
-`hanif pr` supports GitHub, GitLab (incl. self-hosted + subgroups), Azure DevOps,
-and Bitbucket Cloud. Azure DevOps remote URLs are handled in every form Azure
+`hanif pr` supports GitHub, GitHub Enterprise Cloud (`<name>.ghe.com`, e.g.
+`myorg@myorg.ghe.com:myorg/myrepo.git`), GitLab (incl. self-hosted + subgroups),
+Azure DevOps, and Bitbucket Cloud. Azure DevOps remote URLs are handled in every form Azure
 hands out — HTTPS (`dev.azure.com`), legacy HTTPS (`org.visualstudio.com`),
 SCP-style SSH (`git@ssh.dev.azure.com:v3/…`, `org@vs-ssh.visualstudio.com:v3/…`)
 and `ssh://` URLs with or without an explicit port

@@ -121,7 +121,9 @@ _hanif_pr_build_url() {
   local host="$1"; shift
   local base head url
   case "$host" in
-    github.com|*.github.com|github.*)
+    # *.ghe.com is GitHub Enterprise Cloud with data residency
+    # (e.g. myorg.ghe.com) — same URL layout as github.com.
+    github.com|*.github.com|github.*|*.ghe.com)
       local owner="$1" repo="$2"; base="$3"; head="$4"
       url="https://${host}/${owner}/${repo}/compare/${base}...${head}?expand=1"
       ;;
@@ -196,7 +198,7 @@ hanif_pr() {
   local parsed
   if ! parsed=$(_hanif_pr_parse_remote "$remote_url"); then
     error "Could not parse remote URL: $remote_url"
-    hint "Supported hosts: github.com, gitlab.com, dev.azure.com, bitbucket.org"
+    hint "Supported hosts: github.com, <name>.ghe.com, gitlab.com, dev.azure.com, bitbucket.org"
     return 1
   fi
 

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- **`hanif pr`: `Unsupported remote host` on GitHub Enterprise Cloud (`<name>.ghe.com`).** Remotes such as `myorg@myorg.ghe.com:myorg/myrepo.git` or `https://myorg.ghe.com/myorg/myrepo.git` now open the GitHub compare page on the enterprise host.
+
 ## [1.2.0] - 2026-08-17
 
 ### Added
