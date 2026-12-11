@@ -295,10 +295,10 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 9v6a6 6 0 0 0 6 6h3" stroke-linecap="round"/></svg>
             </span>
             <div class="cmd-title">
-              <h3>Git workflow — <code>sync</code>, <code>up</code>, <code>upall</code>, <code>clean</code>, <code>rb</code>, <code>pull</code>, <code>st</code>, <code>amend</code></h3>
+              <h3>Git workflow — <code>sync</code>, <code>up</code>, <code>upall</code>, <code>clean</code>, <code>rb</code>, <code>pull</code>, <code>st</code>, <code>amend</code>, <code>rename</code></h3>
               <div class="cmd-subtitle">The everyday choreography of working on a feature branch — wrapped up.</div>
               <div class="cmd-aliases">
-                <span class="tag">hanif sync</span><span class="tag">hanif nf &lt;desc&gt;</span><span class="tag">hanif nf --prefix &lt;p&gt;</span><span class="tag">hanif up</span><span class="tag">hanif upall</span><span class="tag">hanif clean</span><span class="tag">hanif rb &lt;branch&gt;</span><span class="tag">hanif pull</span><span class="tag">hanif st</span><span class="tag">hanif amend</span>
+                <span class="tag">hanif sync</span><span class="tag">hanif nf &lt;desc&gt;</span><span class="tag">hanif nf --prefix &lt;p&gt;</span><span class="tag">hanif up</span><span class="tag">hanif upall</span><span class="tag">hanif clean</span><span class="tag">hanif rb &lt;branch&gt;</span><span class="tag">hanif pull</span><span class="tag">hanif st</span><span class="tag">hanif amend</span><span class="tag">hanif rename &lt;new&gt;</span>
               </div>
             </div>
           </header>
@@ -364,6 +364,20 @@
               <button class="copy-btn" type="button" aria-label="Copy snippet">Copy</button>
 <pre><span class="sh-prompt">$</span> <span class="sh-cmd">hanif amend</span>                       <span class="sh-comment"># keep the existing message</span>
 <span class="sh-prompt">$</span> <span class="sh-cmd">hanif amend</span> <span class="sh-arg">"fix: handle null user in middleware"</span>
+</pre>
+            </div>
+          </div>
+
+          <div class="scenario">
+            <h4>Scenario: Fix a branch name — here and on the remote</h4>
+            <p><code>hanif rename</code> renames the local branch, then offers to rename it on the remote too: it pushes the new name, sets it as the upstream, and deletes the old one. <code>--remote</code> skips the question; <code>--local</code> leaves the remote alone. Deleting the old remote branch usually closes PRs opened from it — rename in the host's web UI first if you need to keep one.</p>
+            <div class="code-block">
+              <button class="copy-btn" type="button" aria-label="Copy snippet">Copy</button>
+<pre><span class="sh-prompt">$</span> <span class="sh-cmd">hanif rename</span> <span class="sh-arg">feature/OM-12_login_form</span>
+<span class="sh-ok">✓</span> Renamed local branch: feature/OM-12_logn_form → feature/OM-12_login_form
+<span class="sh-warn">⚠</span> The branch is also on origin as feature/OM-12_logn_form.
+<span class="sh-arg">?  Also rename it on origin? [y/N]:</span> y
+<span class="sh-ok">✓</span> Renamed on origin: feature/OM-12_logn_form → feature/OM-12_login_form (upstream set)
 </pre>
             </div>
           </div>

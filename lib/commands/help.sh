@@ -53,6 +53,9 @@ show_help() {
     pr)
       show_pr_help
       ;;
+    rename)
+      show_rename_help
+      ;;
     ip)
       show_ip_help
       ;;
@@ -108,6 +111,7 @@ GIT COMMANDS
   squash [count]       Interactive commit squashing (default: 20)
   gi <path>            Add to .gitignore & remove from tracking
   gsetup [profile]     Set up a new git profile (config + SSH key)
+  rename [old] <new>   Rename a branch (optionally on the remote too)
   wip [message]        Stage everything and commit as a WIP marker
   unwip                Undo the last WIP commit (restore staged state)
   undo                 Interactive 'undo the last git thing' menu
@@ -139,6 +143,7 @@ EXAMPLES
   hanif gi .env
   hanif env set API_KEY=sk-abc123
   hanif pr
+  hanif rename feature/new_name
   hanif serve 3000
   hanif ports kill 3000
   hanif help git

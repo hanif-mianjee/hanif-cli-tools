@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+- **New command: `hanif rename`** — rename a branch without remembering the push/delete dance.
+  - `hanif rename <new>` renames the current branch; `hanif rename <old> <new>` renames another one. `hanif rename branch <new>` also works.
+  - If the branch is also on the remote, hanif asks whether to rename it there too: it pushes the new name, sets it as the upstream, and deletes the old name. `--remote` / `-r` does this without asking; `--local` / `-l` leaves the remote alone. With no answer (e.g. in a script) the remote is left unchanged.
+  - Warns that deleting the old remote branch usually closes pull requests opened from it. If a push or delete fails, the local rename is kept and the exact commands to finish by hand are printed.
 - **`hanif gsetup` asks for the git host** (default `github.com`) and prints instructions for that host instead of a fixed GitHub + Azure DevOps block:
   - `github.com` and any other GitHub-style host: the host's `/settings/keys` page, an `ssh -T` test command, and the remote URL format.
   - `<name>.ghe.com` (GitHub Enterprise Cloud): the test command uses the subdomain as the SSH user (`ssh -T <name>@<name>.ghe.com`), with a note that `git@` is refused.

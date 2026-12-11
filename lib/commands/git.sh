@@ -230,6 +230,7 @@ Commands:
   st, status               Git status
   gi, gitignore <path>     Add to .gitignore & untrack
   gsetup, git-setup [name] Set up a new git profile (config + SSH key)
+  rename [old] <new>       Rename a branch (optionally on the remote too)
 
 Examples:
   hanif sync
@@ -366,6 +367,17 @@ GSETUP (git-setup)
     → prints public key + GitHub / Azure DevOps instructions
 
   Run `hanif gsetup --help` for full details.
+
+RENAME
+  Rename a local branch; if it is also on the remote, hanif asks whether
+  to rename it there too (push the new name, delete the old one).
+
+  hanif rename feature/new_name             (current branch)
+  hanif rename branch feature/new_name      (same thing)
+  hanif rename old_name new_name --remote   (rename on the remote, no prompt)
+  hanif rename feature/new_name --local     (leave the remote alone)
+
+  Run `hanif rename --help` for full details.
 
 LEGACY SYNTAX
   `hanif git <command>` still works for backward compatibility.

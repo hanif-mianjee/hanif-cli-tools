@@ -39,6 +39,10 @@ hanif amend "new message"           # Amend last commit with new message
 hanif gi .env                       # Add .env to .gitignore & untrack
 hanif gi node_modules/              # Add node_modules/ to .gitignore & untrack
 hanif gsetup work                   # Set up a new git profile (config + SSH key)
+hanif rename feature/new_name       # Rename the current branch (asks about the remote)
+hanif rename branch feature/new     # Same thing
+hanif rename old new --remote       # Rename locally AND on the remote, no prompt
+hanif rename feature/new --local    # Rename locally only
 hanif wip                           # Park changes as "WIP: <timestamp>"
 hanif wip refactor in progress      # Park as "WIP: refactor in progress"
 hanif unwip                         # Undo the last WIP commit (soft reset)
@@ -75,6 +79,13 @@ Smart branch naming with `nf`:
 > hanif nf 'OM-900: create `<env>_catalog.my_table` in all envs'   # safe
 > hanif nf                                                    # safest — prompts, no quoting at all
 > ```
+
+`hanif rename` renames a local branch. If the branch is also on the remote, it asks
+whether to rename it there too — it pushes the new name (setting it as the upstream)
+and deletes the old one. `--remote` / `-r` does that without asking, `--local` / `-l`
+never touches the remote. Deleting the old remote branch usually closes pull requests
+opened from it; to keep an open PR, rename the branch in the host's web UI and run
+`hanif rename <new> --local`.
 
 ## Productivity Commands
 
