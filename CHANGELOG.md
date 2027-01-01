@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Changed
+- **`hanif clean` asks before it deletes work that exists nowhere else.** When a branch is gone from the remote but has commits that are in no other branch or tag, hanif lists them and asks. With no answer (e.g. in a script) the branch is kept. After a yes, it prints the command that brings the branch back. `hanif sync` does the same.
+  - Merged branches are still deleted without a question, also after a squash or rebase merge.
+- `hanif clean` now updates every remote, not only the default one, so branches on a remote that is not called `origin` are cleaned up correctly. A remote that cannot be reached is skipped with a warning.
+
+### Fixed
+- **`hanif clean` and `hanif sync` could delete a branch that was never pushed.** A branch that followed a remote branch with another name, for example one made with `git checkout -b my_work origin/main`, counted as "gone from remote" and was deleted with its commits. Hanif now checks the remote branch that your branch really follows.
+- The same happened to every branch on a remote not called `origin`, and to branches pushed under another name.
+- A branch that git refuses to delete, such as one open in another worktree, is no longer reported as deleted.
+
 ## [1.3.0] - 2026-12-11
 
 ### Added

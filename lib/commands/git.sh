@@ -309,10 +309,24 @@ UPDATE ALL (upall)
   hanif upall
 
 CLEAN
-  Delete local branches removed from remote
+  Delete local branches whose remote branch was deleted
   Protects: main, master, current branch
+  Keeps: every branch whose remote branch still exists, and every
+  branch that was never pushed
 
   hanif clean
+
+  Merged branches are deleted without a question, also after a squash
+  or rebase merge. If a branch has commits that are in no other branch,
+  hanif lists them and asks first. With no answer (e.g. in a script)
+  the branch is kept.
+
+  hanif clean
+    ⚠  feature/login is gone from the remote, but has 2 commits that are
+       in no other branch:
+         1a6c6d8 Add the login form
+         ef3798f Validate the email
+    ?  Delete 'feature/login' anyway? [y/N]:
 
 REBASE (rb)
   Rebase current branch (updates base, stashes, rebases)

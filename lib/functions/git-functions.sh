@@ -67,10 +67,63 @@ gitupall() {
   fi
 }
 
+# _gitclean_own_commits <branch>
+# Prints how many commits would be lost with the branch: those in no other
+# branch or tag. Prints 0 when main already has the same changes through a
+# squash or rebase merge, where the commits themselves are never in main.
+_gitclean_own_commits() {
+  local branch="$1"
+  local count base merge_base squashed picked
+
+  # If git cannot tell, report one commit so that the caller asks.
+  count=$(git rev-list --count "refs/heads/$branch" --not \
+    --exclude="$branch" --branches --remotes --tags 2>/dev/null) || count=1
+
+  if [[ "$count" != "0" ]]; then
+    for base in $(git for-each-ref --format='%(refname)' \
+      refs/heads/main refs/heads/master 'refs/remotes/*/main' 'refs/remotes/*/master'); do
+      merge_base=$(git merge-base "$base" "refs/heads/$branch" 2>/dev/null) || continue
+
+      # Rebase merge: main has every commit again, under a new hash.
+      picked=$(git cherry "$base" "refs/heads/$branch" 2>/dev/null) || continue
+      if [[ -n "$picked" ]] && ! grep -q '^+' <<< "$picked"; then
+        count=0
+        break
+      fi
+
+      # Squash merge: turn the branch into one commit and look for that in main.
+      squashed=$(git commit-tree "refs/heads/$branch^{tree}" -p "$merge_base" -m squashed 2>/dev/null) || continue
+      if [[ "$(git cherry "$base" "$squashed" 2>/dev/null)" == "- $squashed" ]]; then
+        count=0
+        break
+      fi
+    done
+  fi
+
+  printf '%s\n' "$count"
+}
+
+# _gitclean_confirm_loss <branch> <count>
+# Shows the commits that exist nowhere else and asks. No answer means no.
+_gitclean_confirm_loss() {
+  local branch="$1" count="$2"
+  local noun="commits that are"
+  [[ "$count" == "1" ]] && noun="commit that is"
+
+  warning "$branch is gone from the remote, but has $count $noun in no other branch:"
+  git --no-pager log --format='     %h %s' --max-count=5 "refs/heads/$branch" --not \
+    --exclude="$branch" --branches --remotes --tags 2>/dev/null
+  if (( count > 5 )); then
+    hint "     … and $((count - 5)) more"
+  fi
+  confirm "Delete '$branch' anyway?"
+}
+
 # gitclean - Delete local branches that were removed from remote
 # Usage: gitclean
 # - Protects main, master, and current branch
-# - Only deletes branches that have been removed from origin
+# - Only deletes a branch when the remote branch it follows was deleted
+# - Asks first when the branch has commits that are in no other branch
 gitclean() {
   is_git_repo || { error "Not a git repository"; return 1; }
 
@@ -82,8 +135,22 @@ gitclean() {
   local protected_branches=("main" "master")
   [[ -n "$current_branch" ]] && protected_branches+=("$current_branch")
 
-  step "Fetching updates from origin"
-  git fetch -p || { error "Failed to fetch"; return 1; }
+  # One remote that cannot be reached must not stop the cleanup of the others.
+  # It is safe to go on: without a fetch, no more branches can count as gone.
+  local remote fetched=false failed=false
+  for remote in $(git remote); do
+    step "Fetching updates from" "$remote"
+    if git fetch --prune "$remote"; then
+      fetched=true
+    else
+      failed=true
+      warning "Could not reach $remote — its branches stay as they were"
+    fi
+  done
+  if [[ "$failed" == true && "$fetched" == false ]]; then
+    error "Failed to fetch"
+    return 1
+  fi
 
   info "Checking for local branches that were deleted from remote…"
 
@@ -91,33 +158,66 @@ gitclean() {
   local -a summary_rows=()
   local deleted_count=0 kept_count=0 protected_count=0
 
-  for branch in $(git for-each-ref --format='%(refname:short)' refs/heads/); do
+  # Read the list before the loop: inside it, stdin belongs to the questions.
+  # git itself says which upstream a branch follows and whether it is gone. The
+  # branch's own name says nothing: it can follow a branch with another name.
+  # The separator is a control character, which a branch name cannot contain.
+  local sep=$'\x1f'
+  local -a branch_rows=()
+  local row
+  while IFS= read -r row; do
+    branch_rows+=("$row")
+  done < <(git for-each-ref \
+    --format='%(refname:short)%1f%(upstream)%1f%(upstream:track)' refs/heads/)
+
+  if [[ ${#branch_rows[@]} -eq 0 ]]; then
+    info "No branches yet — nothing to clean"
+    return 0
+  fi
+
+  local branch upstream track own hash
+  for row in "${branch_rows[@]}"; do
+    IFS="$sep" read -r branch upstream track <<< "$row"
+
     # Skip protected branches
-    if [[ " ${protected_branches[*]} " =~ " ${branch} " ]]; then
+    if [[ " ${protected_branches[*]} " == *" ${branch} "* ]]; then
       hint "  ⛔  Skipping protected branch: $branch"
       summary_rows+=("$(printf '%s\t%s\t%s' "$branch" "protected" "kept (protected)")")
       protected_count=$((protected_count + 1))
       continue
     fi
 
-    # Check if branch has upstream
-    local upstream=$(git rev-parse --abbrev-ref "$branch@{upstream}" 2>/dev/null)
-    if [[ -z "$upstream" ]]; then
+    # No upstream, or one that is a local branch: it was never on a remote.
+    if [[ "$upstream" != refs/remotes/* ]]; then
       hint "  •  Keeping local-only branch: $branch"
       summary_rows+=("$(printf '%s\t%s\t%s' "$branch" "local-only" "kept (no upstream)")")
       kept_count=$((kept_count + 1))
       continue
     fi
 
-    # Check if upstream still exists (using local refs after fetch -p)
-    if ! git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
-      warning "Deleting branch (gone from remote): $branch"
-      git branch -D "$branch"
+    if [[ "$track" != "[gone]" ]]; then
+      hint "  ✓  Keeping active branch: $branch"
+      summary_rows+=("$(printf '%s\t%s\t%s' "$branch" "active" "kept")")
+      kept_count=$((kept_count + 1))
+      continue
+    fi
+
+    own=$(_gitclean_own_commits "$branch")
+    hash=$(git rev-parse --short "refs/heads/$branch")
+    if [[ "$own" != "0" ]] && ! _gitclean_confirm_loss "$branch" "$own"; then
+      hint "  •  Keeping $branch"
+      summary_rows+=("$(printf '%s\t%s\t%s' "$branch" "gone" "kept (own commits)")")
+      kept_count=$((kept_count + 1))
+      continue
+    fi
+
+    warning "Deleting branch (gone from remote): $branch"
+    if git branch -D "$branch"; then
+      [[ "$own" != "0" ]] && hint "     To get it back: git branch $branch $hash"
       summary_rows+=("$(printf '%s\t%s\t%s' "$branch" "gone" "deleted")")
       deleted_count=$((deleted_count + 1))
     else
-      hint "  ✓  Keeping active branch: $branch"
-      summary_rows+=("$(printf '%s\t%s\t%s' "$branch" "active" "kept")")
+      summary_rows+=("$(printf '%s\t%s\t%s' "$branch" "gone" "kept (could not delete)")")
       kept_count=$((kept_count + 1))
     fi
   done

@@ -30,7 +30,7 @@ hanif nf --prefix hotfix 'OM-9: x'  # → hotfix/OM-9_x
 hanif nf --no-prefix 'spike idea'   # → spike_idea (no prefix at all)
 hanif up                            # Update main/master branch
 hanif upall                         # Update all branches
-hanif clean                         # Delete branches removed from remote
+hanif clean                         # Delete branches removed from remote (asks if work would be lost)
 hanif rb main                       # Rebase onto branch
 hanif pull                          # Fetch all + pull
 hanif st                            # Git status
@@ -82,6 +82,19 @@ Smart branch naming with `nf`:
 > hanif nf 'OM-900: create `<env>_catalog.my_table` in all envs'   # safe
 > hanif nf                                                    # safest — prompts, no quoting at all
 > ```
+
+`hanif clean` deletes a local branch only when the remote branch it follows was deleted, and never `main`,
+`master` or the current branch. Branches you never pushed are kept. Merged branches go without a question, also
+after a squash or rebase merge. If a branch has commits that are in no other branch, hanif lists them and asks
+first; with no answer (e.g. in a script) the branch is kept. `hanif sync` runs the same cleanup at the end.
+
+```text
+$ hanif clean
+⚠  feature/login is gone from the remote, but has 2 commits that are in no other branch:
+     1a6c6d8 Add the login form
+     ef3798f Validate the email
+?  Delete 'feature/login' anyway? [y/N]:
+```
 
 `hanif rename` renames a local branch. If the branch is also on the remote, it asks
 whether to rename it there too — it pushes the new name (setting it as the upstream)

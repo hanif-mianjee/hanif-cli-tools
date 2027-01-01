@@ -317,6 +317,16 @@
 <span class="sh-ok">✓ Deleted 4 stale branches: feature/login-bug, feature/spinner, …</span>
 </pre>
             </div>
+            <p>The cleanup, also available as <code>hanif clean</code>, deletes a branch only when the remote branch it follows was deleted. Branches you never pushed are kept. If a branch has commits that are in no other branch, hanif lists them and asks first:</p>
+            <div class="code-block">
+              <button class="copy-btn" type="button" aria-label="Copy snippet">Copy</button>
+<pre><span class="sh-prompt">$</span> <span class="sh-cmd">hanif clean</span>
+<span class="sh-out">⚠ feature/login is gone from the remote, but has 2 commits that are in no other branch:</span>
+<span class="sh-out">     1a6c6d8 Add the login form</span>
+<span class="sh-out">     ef3798f Validate the email</span>
+<span class="sh-arg">? Delete 'feature/login' anyway? [y/N]:</span>
+</pre>
+            </div>
           </div>
 
           <div class="scenario">
