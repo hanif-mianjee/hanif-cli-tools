@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.3.1] - 2027-01-01
+
 ### Changed
 - **`hanif clean` asks before it deletes work that exists nowhere else.** When a branch is gone from the remote but has commits that are in no other branch or tag, hanif lists them and asks. With no answer (e.g. in a script) the branch is kept. After a yes, it prints the command that brings the branch back. `hanif sync` does the same.
   - Merged branches are still deleted without a question, also after a squash or rebase merge.
