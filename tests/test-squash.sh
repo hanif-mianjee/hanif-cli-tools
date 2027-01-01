@@ -97,6 +97,42 @@ test_squash_rejects_invalid_count() {
 
 # ---------- Hash mode ----------
 
+# Regression: a short hash can consist of digits only. It was read as a count,
+# so nothing was squashed. With these dates, git names the third commit 2795263.
+test_squash_with_a_hash_of_only_digits() {
+  TEST_DIR=$(mktemp -d)
+  cd "$TEST_DIR"
+  GIT_DEFAULT_HASH=sha1 git init >/dev/null 2>&1
+  git config user.email "test@example.com"
+  git config user.name "Test User"
+  git config commit.gpgsign false
+  local n when="2027-01-01T19:02:10+0000"
+  for n in "1 first First" "2 second Second" "3 third Third" "4 fourth Fourth" "5 fifth Fifth"; do
+    # shellcheck disable=SC2086
+    set -- $n
+    echo "$2" > "file$1.txt"
+    git add "file$1.txt"
+    GIT_AUTHOR_DATE="$when" GIT_COMMITTER_DATE="$when" git commit -m "$3 commit" >/dev/null 2>&1
+  done
+  assert_equals "The third commit has a hash of only digits" "2795263" "$(git log --format='%h' --reverse | sed -n '3p')"
+
+  printf '\n' | "$PROJECT_ROOT/bin/hanif" squash 2795263 >/dev/null 2>&1 || true
+  assert_equals "A hash of only digits is squashed like any other" "3" "$(git log --oneline | wc -l | tr -d ' ')"
+  assert_contains "The squashed message starts with the chosen commit" "$(git log -1 --format=%B)" "Third commit"
+
+  teardown
+}
+
+# A number that is not a commit stays a count, however long it is.
+test_squash_with_a_large_count() {
+  setup
+  local output
+  output=$(echo "" | "$PROJECT_ROOT/bin/hanif" squash 9999999 2>&1 || true)
+  assert_contains "A large number still opens the picker" "$output" "Select a commit"
+  assert_equals "And squashes nothing by itself" "3" "$(git log --oneline | wc -l | tr -d ' ')"
+  teardown
+}
+
 # Test: Squash with hash skips the picker and squashes <hash>..HEAD
 test_squash_with_hash() {
   setup
@@ -312,6 +348,8 @@ run_test test_help_squash_topic
 run_test test_main_help_includes_squash
 run_test test_main_usage_includes_squash
 run_test test_squash_with_hash
+run_test test_squash_with_a_hash_of_only_digits
+run_test test_squash_with_a_large_count
 run_test test_squash_with_invalid_hash
 run_test test_squash_range
 run_test test_squash_range_not_ancestor

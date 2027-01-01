@@ -32,8 +32,17 @@ squash_command() {
   fi
 
   # Single arg: count (pure digits) or hash (anything else, validated).
+  # About 1 in 27 short hashes has no letter in it. Git's short hashes have at
+  # least 7 characters, and nobody asks for a million commits, so 7 or more
+  # digits that name a commit are a hash.
   if [ -z "$arg1" ]; then
     git_squash_from "20"
+    return $?
+  fi
+
+  if [[ "$arg1" =~ ^[0-9]{7,40}$ ]] && \
+     git rev-parse --verify --quiet "${arg1}^{commit}" >/dev/null 2>&1; then
+    git_squash_from_hash "$arg1"
     return $?
   fi
 
@@ -140,7 +149,8 @@ EXAMPLES
   hanif squash 50          # then pick the bottom-most entry
 
 TIPS
-  • Pure-digit args are always treated as a count, never as a hash.
+  • A number is a count, as in `hanif squash 5`. Seven or more digits
+    that name a commit, such as 2795263, are a hash.
   • Default count is 20 if no argument is given.
   • Press Enter at the message prompt to keep the selected commit's message.
   • Custom messages become the first line; original hashes are preserved below.
