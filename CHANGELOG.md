@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.3.2] - 2027-01-02
+
 ### Fixed
 - **`hanif squash <hash>` ignored a hash that consists of digits only.** About 1 in 27 short hashes has no letter in it, such as `2795263`. Hanif read it as a number of commits and opened the picker. Seven or more digits that name a commit are now treated as a hash; shorter numbers, as in `hanif squash 5`, still mean a count.
 
